@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Field Engine</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><ellipse cx='50' cy='50' rx='42' ry='26' transform='rotate(-25 50 50)' fill='none' stroke='%232a7f8f' stroke-width='8'/></svg>">
+<style>
+  :root {
+    --navy: #1e3a5f; --navy-deep: #15293f; --teal: #2a7f8f; --teal-light: #e7f1f3;
+    --paper: #f7f9fa; --ink: #22303c; --grey: #9aa7b5; --green: #3d7a4a;
+    --line: #d7dfe6; --line-soft: #eef2f5; --muted: #5a6b7a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--paper); color: var(--ink); font-family: Georgia, 'Times New Roman', serif; min-height: 100vh; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+  .mono { font-family: 'Courier New', monospace; }
+
+  .masthead { background: var(--navy); padding: 22px 20px 18px; }
+  .masthead-inner { max-width: 660px; margin: 0 auto; }
+  .masthead h1 { color: white; font-size: 1.55rem; letter-spacing: 0.04em; display: inline; }
+  .masthead .tag { float: right; color: #9fc4cf; font-size: 0.75rem; font-style: italic; margin-top: 10px; }
+  .masthead .sub { color: #b8ccd8; font-size: 0.85rem; font-style: italic; margin-top: 4px; }
+
+  .wrap { max-width: 660px; margin: 0 auto; padding: 0 14px 70px; }
+
+  .loc-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 16px; }
+  .loc-card { border: 2px solid var(--line); border-radius: 6px; padding: 12px 6px; text-align: center; background: #f0f3f6; transition: all .15s; }
+  .loc-card .name { font-weight: bold; color: var(--grey); }
+  .loc-card .sub { font-size: 0.72rem; color: #aab5c0; margin-top: 2px; }
+  .loc-card .key { font-size: 0.62rem; color: var(--grey); margin-top: 5px; font-family: 'Courier New', monospace; }
+  .loc-card.active { border-color: var(--teal); background: white; box-shadow: 0 2px 0 var(--teal); }
+  .loc-card.active .name { color: var(--navy); }
+  .loc-card.active .sub { color: var(--muted); }
+
+  .controls { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .chip { padding: 6px 13px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; border: 1px solid #cfd8e0; background: white; color: var(--muted); }
+  .chip.active { border-color: var(--navy); background: var(--navy); color: white; }
+  .deal { margin-left: auto; padding: 9px 20px; border-radius: 6px; font-weight: bold; color: white; background: var(--teal); box-shadow: 0 2px 0 var(--navy); font-size: 0.95rem; }
+  .deal:active { transform: scale(0.96); }
+  .deal .k { opacity: 0.6; font-size: 0.72rem; font-family: 'Courier New', monospace; }
+
+  .empty { margin-top: 32px; text-align: center; padding: 42px 20px; border: 2px dashed #cfd8e0; border-radius: 6px; color: var(--grey); }
+  .empty .big { font-size: 1.1rem; font-style: italic; }
+  .empty .small { font-size: 0.85rem; margin-top: 4px; }
+  .empty b { color: var(--teal); font-family: 'Courier New', monospace; }
+
+  .card { margin-top: 18px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: white; }
+  .card-head { background: var(--navy); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .card-head .t { color: white; font-weight: bold; font-size: 0.98rem; }
+  .card-head .c { color: #9fc4cf; font-size: 0.75rem; }
+  .bar { height: 8px; width: 90px; border-radius: 999px; background: #33506e; overflow: hidden; flex-shrink: 0; }
+  .bar-fill { height: 100%; background: var(--teal); transition: width .2s; }
+  .bar-fill.done { background: var(--green); }
+
+  .sec-label { padding: 6px 16px; font-size: 0.68rem; font-weight: bold; letter-spacing: 0.14em; text-transform: uppercase; background: var(--navy-deep); color: #cfe0e8; }
+  .row { display: flex; gap: 12px; width: 100%; text-align: left; padding: 11px 16px; border-bottom: 1px solid #e3e9ee; background: white; align-items: flex-start; }
+  .row.checked { background: var(--teal-light); opacity: 0.75; }
+  .row.checked .n { text-decoration: line-through; }
+  .box { flex-shrink: 0; width: 20px; height: 20px; border: 2px solid var(--grey); border-radius: 3px; margin-top: 2px; color: white; font-size: 0.75rem; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+  .row.checked .box { border-color: var(--teal); background: var(--teal); }
+  .row .body { flex: 1; min-width: 0; }
+  .row .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .row .n { font-weight: 600; color: var(--navy); }
+  .row .d { font-family: 'Courier New', monospace; font-size: 0.8rem; color: var(--teal); flex-shrink: 0; }
+  .row .cue { font-size: 0.83rem; color: var(--muted); margin-top: 2px; }
+
+  .card-foot { padding: 14px 16px; background: #f4f7f9; display: flex; align-items: center; gap: 14px; }
+  .logbtn { padding: 9px 16px; border-radius: 6px; font-weight: bold; color: white; background: var(--navy); }
+  .logbtn.all { background: var(--green); }
+  .logbtn:disabled { opacity: 0.5; cursor: default; }
+  .redeal { color: var(--teal); text-decoration: underline; font-size: 0.85rem; }
+  .foot-note { margin-left: auto; font-size: 0.72rem; font-style: italic; color: var(--grey); }
+
+  .ledger-label { margin-top: 26px; font-size: 0.68rem; font-weight: bold; letter-spacing: 0.14em; text-transform: uppercase; color: var(--navy); margin-bottom: 8px; }
+  .ledger { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: white; }
+  .ledger .entry { padding: 8px 16px; display: flex; justify-content: space-between; font-size: 0.85rem; border-bottom: 1px solid var(--line-soft); }
+  .ledger .entry .dt { font-family: 'Courier New', monospace; font-size: 0.72rem; color: var(--grey); }
+  .ledger-actions { padding: 8px 16px; }
+  .ledger-actions button { font-size: 0.75rem; color: var(--grey); text-decoration: underline; }
+
+  .helpline { margin-top: 34px; text-align: center; font-size: 0.72rem; font-style: italic; color: var(--grey); }
+
+  @media (max-width: 520px) {
+    .loc-card .sub { display: none; }
+    .foot-note { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-inner">
+    <span class="tag">no weights · no orange</span>
+    <h1>THE FIELD ENGINE</h1>
+    <div class="sub">Pick where you are. Get dealt a session.</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="loc-grid" id="locGrid"></div>
+  <div class="controls">
+    <div id="chips" style="display:flex;gap:6px;"></div>
+    <button class="deal" onclick="deal()">Deal session <span class="k">G</span></button>
+  </div>
+  <div id="stage"></div>
+  <div id="ledgerWrap"></div>
+  <div class="helpline">Keys: 1 office · 2 home · 3 field · G deal · F log — Big 3 daily regardless.</div>
+</div>
+
+<script>
+"use strict";
+
+// ————————— exercise pools (mirrors the printed playbook) —————————
+const POOLS = {
+  office: {
+    label: "Office", sub: "Dress clothes. No shower.", times: [5, 10, 15],
+    warmup: [
+      { n: "Wall slides", d: "2 × 10", c: "Back and arms flat to the wall — undoes desk posture" },
+      { n: "Standing hip circles", d: "8 / direction", c: "Hands on hips, slow circles" },
+      { n: "Shoulder rolls + arm circles", d: "10 each", c: "Big and slow" }
+    ],
+    main: [
+      { n: "Desk push-ups", d: "3 × 12–15", c: "Hands on desk edge, body rigid, chest to desk" },
+      { n: "Wall sit", d: "3 × 45 sec", c: "Thighs parallel, back flat to wall" },
+      { n: "Tempo chair squats", d: "3 × 12", c: "3 sec down to the chair, tap, drive up — lock the wheels" },
+      { n: "Split squats (door closed)", d: "2 × 8 / side", c: "Back knee toward carpet, torso tall" },
+      { n: "Single-leg hinge", d: "2 × 8 / side", c: "Hand on desk for balance, flat back" },
+      { n: "Doorframe iso row", d: "3 × 15 sec", c: "Grip the frame, lean back, pull hard — nothing moves" },
+      { n: "Calf raises", d: "3 × 20", c: "Full pause at top, off a stair edge if you have one" },
+      { n: "Stair climbs", d: "3–5 flights", c: "Two at a time up, careful coming down" },
+      { n: "Desk plank", d: "3 × 30 sec", c: "Forearms on desk, walk feet back, one straight line" }
+    ],
+    finisher: [
+      { n: "McGill Big 3 (abbreviated)", d: "2 reps each · 10-sec holds", c: "Curl-up, side plank, bird dog — door closed" },
+      { n: "Glute squeezes", d: "2 × 10 × 5 sec", c: "Seated or standing. Nobody can tell." },
+      { n: "Doorway chest stretch", d: "2 × 20 sec", c: "Forearm on frame, step through gently" }
+    ]
+  },
+  home: {
+    label: "Home", sub: "Post drop-off. Floor, wall, table.", times: [20, 30, 40],
+    warmup: [
+      { n: "March → jumping jacks", d: "60 sec", c: "Blood moving" },
+      { n: "Arm circles + wall slides", d: "10 each", c: "Shoulders ready to push and pull" },
+      { n: "Bodyweight squats, slow", d: "10", c: "Grease the knees and hips" },
+      { n: "Lunge + reach", d: "4 / side", c: "Deep lunge, reach for the ceiling" }
+    ],
+    dayA: [
+      { n: "Push-ups", d: "4 × 8–15", c: "Chest to fist height, body rigid" },
+      { n: "Single-leg hinge (RDL reach)", d: "3 × 8 / side", c: "Flat back, slow, feel the hamstring" },
+      { n: "Single-leg glute bridge", d: "3 × 10 / side", c: "Drive the heel, squeeze 2 sec at top" },
+      { n: "Pike push-ups", d: "3 × 6–10", c: "Hips high, head toward the floor" },
+      { n: "Bear crawl", d: "3 × 20 yd", c: "Knees an inch off the ground" },
+      { n: "Front plank", d: "3 × 45 sec", c: "Squeeze glutes, don't sag" }
+    ],
+    dayB: [
+      { n: "Table rows", d: "4 × 8–12", c: "Pull chest to the edge, body a plank" },
+      { n: "Tempo squats", d: "4 × 12–15", c: "3 sec down, 1-sec pause, drive up" },
+      { n: "Split squats", d: "3 × 8 / side", c: "Back knee kisses the ground, torso tall" },
+      { n: "Lateral lunges", d: "3 × 8 / side", c: "Sit into the hip — sidestep strength" },
+      { n: "Towel iso row + hold", d: "3 × 15 sec", c: "Pull the towel apart at chest, max effort" },
+      { n: "Side plank", d: "3 × 30 sec / side", c: "Counts toward the Big 3 too" }
+    ],
+    finisher: [
+      { n: "McGill Big 3", d: "5-3-2 pyramid · 10-sec holds", c: "If not already done this morning" },
+      { n: "Couch stretch + hamstring floss", d: "60 sec / side", c: "Slow breathing, no bouncing" }
+    ]
+  },
+  field: {
+    label: "Field", sub: "Grass, a ball, and a reason.", times: [25, 35, 45],
+    warmup: [
+      { n: "Walk → jog build", d: "3 min", c: "Raise the engine temperature gently" },
+      { n: "Leg swings, front & side", d: "10 / leg each way", c: "Loosen hips and hamstrings" },
+      { n: "Lunge + reach", d: "5 / side", c: "Open hip flexors, wake the trunk" },
+      { n: "A-march → high knees", d: "2 × 15 yd", c: "Sprint posture" },
+      { n: "Butt kicks", d: "2 × 15 yd", c: "Prime the hamstrings" },
+      { n: "Strides 60% → 75% → 90%", d: "3 × 40 yd", c: "The bridge to full speed — never skip" }
+    ],
+    sessions: [
+      { key: "C1", name: "Kick & Chase", blocks: [
+        { n: "Kick & chase", d: "25–30 min", c: "Mix punts, grubbers, up-and-unders. Sprint the chase at 90%+, scoop clean, walk back = rest. Alternate feet." },
+        { n: "Broad jumps", d: "3 × 3", c: "Full effort, stick each landing soft" },
+        { n: "Down-ups", d: "2 × 5", c: "Chest to ground, up, 10 yd sprint" }
+      ]},
+      { key: "C2", name: "Get-Up Engine", blocks: [
+        { n: "Get-up sprints", d: "8 reps", c: "Chest down, ball at arm's length. Up fast, scoop, 15 yd sprint. Walk back." },
+        { n: "Shuttles 10–10–20", d: "4 reps", c: "Sprint 10 out, 10 back, 20 through. 90 sec rest." },
+        { n: "Broad jumps", d: "3 × 3", c: "Fresh-ish legs, full effort" },
+        { n: "Bear crawl + ball", d: "2 × 20 yd", c: "Nudge the ball along the ground" }
+      ]},
+      { key: "C3", name: "Sky Ball", blocks: [
+        { n: "Hill sprints (or up-and-unders)", d: "8–10 × 15–20 sec", c: "Hill: lean in, drive knees, walk down. Flat: kick high, catch above the eyes, 10 yd burst." },
+        { n: "Lateral bounds", d: "3 × 5 / side", c: "Sidestep power — stick each landing" },
+        { n: "Down-ups", d: "2 × 5", c: "Same as C1" }
+      ]}
+    ],
+    finisher: [
+      { n: "Walk + ball toss", d: "8–10 min", c: "Toss around the body, figure-8s through the legs" }
+    ]
+  }
+};
+
+// ————————— state + persistence —————————
+const KEY = "field-engine-v1";
+let state = { loc: "home", minutes: 30, session: null, done: {}, saved: false, log: [], lastHomeDay: "B" };
+
+function loadSaved() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      state.log = Array.isArray(s.log) ? s.log : [];
+      state.lastHomeDay = s.lastHomeDay === "A" ? "A" : "B";
+    }
+  } catch (e) { /* fresh start */ }
+}
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify({ log: state.log, lastHomeDay: state.lastHomeDay })); }
+  catch (e) { console.error("save failed", e); }
+}
+
+// ————————— session builder —————————
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function buildSession() {
+  const p = POOLS[state.loc], m = state.minutes;
+  if (state.loc === "office") {
+    const count = m === 5 ? 3 : m === 10 ? 4 : 6;
+    return { title: "Office Micro-Session · " + m + " min", tag: "OFFICE",
+      warm: m >= 10 ? shuffle(p.warmup).slice(0, 2) : [],
+      main: shuffle(p.main).slice(0, count),
+      fin: m >= 10 ? shuffle(p.finisher).slice(0, 1) : [], meta: null };
+  }
+  if (state.loc === "home") {
+    const day = state.lastHomeDay === "A" ? "B" : "A";
+    const full = day === "A" ? p.dayA : p.dayB;
+    return { title: "Day " + day + " — " + (day === "A" ? "Push & Hinge" : "Pull & Squat") + " · " + m + " min", tag: "HOME",
+      warm: p.warmup, main: m === 20 ? full.slice(0, 4) : m === 30 ? full.slice(0, 5) : full,
+      fin: shuffle(p.finisher).slice(0, 1), meta: day };
+  }
+  const pick = p.sessions[Math.floor(Math.random() * p.sessions.length)];
+  return { title: pick.key + " — " + pick.name + " · " + m + " min", tag: "FIELD",
+    warm: p.warmup, main: m === 25 ? pick.blocks.slice(0, 2) : pick.blocks, fin: p.finisher, meta: pick.key };
+}
+
+// ————————— actions —————————
+function setLoc(k) { state.loc = k; state.minutes = POOLS[k].times[1]; render(); }
+function setMin(t) { state.minutes = t; render(); }
+function deal() { state.session = buildSession(); state.done = {}; state.saved = false; render(); }
+function toggle(id) { state.done[id] = !state.done[id]; render(); }
+function finish() {
+  if (!state.session || state.saved) return;
+  const d = new Date();
+  state.log.unshift({ t: state.session.title, date: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) });
+  state.log = state.log.slice(0, 100);
+  if (state.session.tag === "HOME") state.lastHomeDay = state.session.meta;
+  state.saved = true;
+  persist(); render();
+}
+function clearLog() {
+  if (confirm("Clear the whole session ledger? This can't be undone.")) { state.log = []; persist(); render(); }
+}
+
+// ————————— render —————————
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+function render() {
+  // location cards
+  document.getElementById("locGrid").innerHTML = Object.entries(POOLS).map(([k, p], i) =>
+    '<button class="loc-card' + (state.loc === k ? " active" : "") + '" onclick="setLoc(\'' + k + '\')">' +
+    '<div class="name">' + p.label + '</div><div class="sub">' + p.sub + '</div><div class="key">key ' + (i + 1) + '</div></button>'
+  ).join("");
+
+  // time chips
+  document.getElementById("chips").innerHTML = POOLS[state.loc].times.map(t =>
+    '<button class="chip' + (state.minutes === t ? " active" : "") + '" onclick="setMin(' + t + ')">' + t + ' min</button>'
+  ).join("");
+
+  // session card
+  const s = state.session;
+  const stage = document.getElementById("stage");
+  if (!s) {
+    stage.innerHTML = '<div class="empty"><div class="big">The book is open.</div><div class="small">Pick a place and press <b>G</b> to deal a session.</div></div>';
+  } else {
+    const rows = (items, prefix, label) => !items.length ? "" :
+      '<div class="sec-label">' + label + '</div>' + items.map((ex, i) => {
+        const id = prefix + i, on = !!state.done[id];
+        return '<button class="row' + (on ? " checked" : "") + '" onclick="toggle(\'' + id + '\')">' +
+          '<span class="box">' + (on ? "✓" : "") + '</span><span class="body">' +
+          '<span class="top"><span class="n">' + esc(ex.n) + '</span><span class="d">' + esc(ex.d) + '</span></span>' +
+          '<span class="cue">' + esc(ex.c) + '</span></span></button>';
+      }).join("");
+    const total = s.warm.length + s.main.length + s.fin.length;
+    const checked = Object.values(state.done).filter(Boolean).length;
+    const all = total > 0 && checked === total;
+    stage.innerHTML =
+      '<div class="card"><div class="card-head"><div><div class="t">' + esc(s.title) + '</div>' +
+      '<div class="c">' + checked + ' of ' + total + ' complete</div></div>' +
+      '<div class="bar"><div class="bar-fill' + (all ? " done" : "") + '" style="width:' + (total ? (checked / total) * 100 : 0) + '%"></div></div></div>' +
+      rows(s.warm, "w", "Warm-up") + rows(s.main, "m", "The work") + rows(s.fin, "f", "Finisher") +
+      '<div class="card-foot"><button class="logbtn' + (all ? " all" : "") + '"' + (state.saved ? " disabled" : "") + ' onclick="finish()">' +
+      (state.saved ? "Logged ✓" : 'Log it done <span class="k" style="opacity:.6;font-size:.72rem;font-family:\'Courier New\',monospace">F</span>') + '</button>' +
+      '<button class="redeal" onclick="deal()">Re-deal</button>' +
+      (s.tag === "FIELD" ? '<span class="foot-note">Strides before sprints. Always.</span>' : "") + '</div></div>';
+  }
+
+  // ledger
+  const lw = document.getElementById("ledgerWrap");
+  lw.innerHTML = !state.log.length ? "" :
+    '<div class="ledger-label">Session ledger — ' + state.log.length + ' logged</div><div class="ledger">' +
+    state.log.slice(0, 10).map(e => '<div class="entry"><span>' + esc(e.t) + '</span><span class="dt">' + esc(e.date) + '</span></div>').join("") +
+    '<div class="ledger-actions"><button onclick="clearLog()">Clear ledger</button></div></div>';
+}
+
+// keyboard
+document.addEventListener("keydown", e => {
+  if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.key === "1") setLoc("office");
+  else if (e.key === "2") setLoc("home");
+  else if (e.key === "3") setLoc("field");
+  else if (e.key.toLowerCase() === "g") deal();
+  else if (e.key.toLowerCase() === "f") finish();
+});
+
+loadSaved();
+render();
+</script>
+</body>
+</html>
