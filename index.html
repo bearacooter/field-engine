@@ -14,7 +14,6 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { background: var(--paper); color: var(--ink); font-family: Georgia, 'Times New Roman', serif; min-height: 100vh; }
   button { font-family: inherit; cursor: pointer; border: none; background: none; }
-  .mono { font-family: 'Courier New', monospace; }
 
   .masthead { background: var(--navy); padding: 22px 20px 18px; }
   .masthead-inner { max-width: 660px; margin: 0 auto; }
@@ -38,7 +37,7 @@
   .chip.active { border-color: var(--navy); background: var(--navy); color: white; }
   .deal { margin-left: auto; padding: 9px 20px; border-radius: 6px; font-weight: bold; color: white; background: var(--teal); box-shadow: 0 2px 0 var(--navy); font-size: 0.95rem; }
   .deal:active { transform: scale(0.96); }
-  .deal .k { opacity: 0.6; font-size: 0.72rem; font-family: 'Courier New', monospace; }
+  .k { opacity: 0.6; font-size: 0.72rem; font-family: 'Courier New', monospace; }
 
   .empty { margin-top: 32px; text-align: center; padding: 42px 20px; border: 2px dashed #cfd8e0; border-radius: 6px; color: var(--grey); }
   .empty .big { font-size: 1.1rem; font-style: italic; }
@@ -54,16 +53,24 @@
   .bar-fill.done { background: var(--green); }
 
   .sec-label { padding: 6px 16px; font-size: 0.68rem; font-weight: bold; letter-spacing: 0.14em; text-transform: uppercase; background: var(--navy-deep); color: #cfe0e8; }
-  .row { display: flex; gap: 12px; width: 100%; text-align: left; padding: 11px 16px; border-bottom: 1px solid #e3e9ee; background: white; align-items: flex-start; }
-  .row.checked { background: var(--teal-light); opacity: 0.75; }
-  .row.checked .n { text-decoration: line-through; }
-  .box { flex-shrink: 0; width: 20px; height: 20px; border: 2px solid var(--grey); border-radius: 3px; margin-top: 2px; color: white; font-size: 0.75rem; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+  .row { display: flex; gap: 10px; width: 100%; padding: 11px 12px 11px 16px; border-bottom: 1px solid #e3e9ee; background: white; align-items: flex-start; }
+  .row.checked { background: var(--teal-light); }
+  .row.checked .rn { text-decoration: line-through; opacity: 0.6; }
+  .box { flex-shrink: 0; width: 22px; height: 22px; border: 2px solid var(--grey); border-radius: 3px; margin-top: 1px; color: white; font-size: 0.8rem; font-weight: bold; display: flex; align-items: center; justify-content: center; background: white; }
   .row.checked .box { border-color: var(--teal); background: var(--teal); }
-  .row .body { flex: 1; min-width: 0; }
-  .row .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .row .n { font-weight: 600; color: var(--navy); }
-  .row .d { font-family: 'Courier New', monospace; font-size: 0.8rem; color: var(--teal); flex-shrink: 0; }
-  .row .cue { font-size: 0.83rem; color: var(--muted); margin-top: 2px; }
+  .rbody { flex: 1; min-width: 0; text-align: left; }
+  .rtop { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .rn { font-weight: 600; color: var(--navy); }
+  .rd { font-family: 'Courier New', monospace; font-size: 0.8rem; color: var(--teal); flex-shrink: 0; }
+  .rcue { font-size: 0.83rem; color: var(--muted); margin-top: 2px; }
+  .rhint { font-size: 0.7rem; color: var(--grey); font-style: italic; }
+  .swap { flex-shrink: 0; color: var(--grey); font-size: 1rem; padding: 0 4px; margin-top: 1px; }
+  .swap:hover { color: var(--teal); }
+
+  .details { padding: 4px 16px 16px 48px; background: #fbfdfd; border-bottom: 1px solid #e3e9ee; }
+  .details .sketch { max-width: 340px; width: 100%; margin: 6px 0; border: 1px solid var(--line-soft); border-radius: 4px; }
+  .details .how { font-size: 0.88rem; color: var(--ink); line-height: 1.55; max-width: 480px; }
+  .details .demo { display: inline-block; margin-top: 8px; font-size: 0.8rem; color: var(--teal); }
 
   .card-foot { padding: 14px 16px; background: #f4f7f9; display: flex; align-items: center; gap: 14px; }
   .logbtn { padding: 9px 16px; border-radius: 6px; font-weight: bold; color: white; background: var(--navy); }
@@ -84,6 +91,7 @@
   @media (max-width: 520px) {
     .loc-card .sub { display: none; }
     .foot-note { display: none; }
+    .details { padding-left: 16px; }
   }
 </style>
 </head>
@@ -93,7 +101,7 @@
   <div class="masthead-inner">
     <span class="tag">no weights · no orange</span>
     <h1>THE FIELD ENGINE</h1>
-    <div class="sub">Pick where you are. Get dealt a session.</div>
+    <div class="sub">Pick where you are. Get dealt a session. Tap any exercise for the how-to.</div>
   </div>
 </div>
 
@@ -105,121 +113,163 @@
   </div>
   <div id="stage"></div>
   <div id="ledgerWrap"></div>
-  <div class="helpline">Keys: 1 office · 2 home · 3 field · G deal · F log — Big 3 daily regardless.</div>
+  <div class="helpline">Keys: 1 office · 2 home · 3 field · G deal · F log · ↻ swaps an exercise — Big 3 daily regardless.</div>
 </div>
 
 <script>
 "use strict";
 
-// ————————— exercise pools (mirrors the printed playbook) —————————
+// ————————— embedded sketch diagrams (self-contained, works offline) —————————
+const SVGS = {"curlup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 320\">\n<rect width=\"700\" height=\"320\" fill=\"white\"/>\n<line x1=\"40\" y1=\"280\" x2=\"660\" y2=\"280\" stroke=\"#9aa7b5\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n\n<circle cx=\"120\" cy=\"235\" r=\"24\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 148 248 L 330 265\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 330 265 L 470 265 L 560 275\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 330 265 L 400 180 L 470 268\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 160 250 L 230 268\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<text x=\"360\" y=\"80\" font-family=\"Georgia\" font-size=\"26\" fill=\"#1e3a5f\">Curl-Up</text>\n<text x=\"360\" y=\"112\" font-family=\"Georgia\" font-size=\"19\" fill=\"#2a7f8f\">hands under low back \u00b7 head lifts 1 inch</text>\n\n</svg>", "sideplank": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 320\">\n<rect width=\"700\" height=\"320\" fill=\"white\"/>\n<line x1=\"40\" y1=\"280\" x2=\"660\" y2=\"280\" stroke=\"#9aa7b5\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n\n<circle cx=\"140\" cy=\"130\" r=\"24\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 158 148 L 380 205 L 600 262\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 190 158 L 175 230 L 235 265\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 400 210 L 470 270\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<text x=\"330\" y=\"80\" font-family=\"Georgia\" font-size=\"26\" fill=\"#1e3a5f\">Side Plank</text>\n<text x=\"330\" y=\"112\" font-family=\"Georgia\" font-size=\"19\" fill=\"#2a7f8f\">body in one straight line, hips high</text>\n\n</svg>", "birddog": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 320\">\n<rect width=\"700\" height=\"320\" fill=\"white\"/>\n<line x1=\"40\" y1=\"280\" x2=\"660\" y2=\"280\" stroke=\"#9aa7b5\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n\n<circle cx=\"150\" cy=\"145\" r=\"24\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 175 160 L 420 160\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 175 165 L 60 130\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 250 165 L 250 268\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 420 165 L 420 268\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 420 160 L 560 125\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<text x=\"240\" y=\"70\" font-family=\"Georgia\" font-size=\"26\" fill=\"#1e3a5f\">Bird Dog</text>\n<text x=\"240\" y=\"102\" font-family=\"Georgia\" font-size=\"19\" fill=\"#2a7f8f\">opposite arm + leg, hips level, back flat</text>\n\n</svg>", "pushup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 320\">\n<rect width=\"700\" height=\"320\" fill=\"white\"/>\n<line x1=\"40\" y1=\"280\" x2=\"660\" y2=\"280\" stroke=\"#9aa7b5\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n\n<circle cx=\"120\" cy=\"170\" r=\"24\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 143 185 L 380 225 L 600 262\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 175 192 L 185 268\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<text x=\"330\" y=\"90\" font-family=\"Georgia\" font-size=\"26\" fill=\"#1e3a5f\">Push-Up (rugby chest)</text>\n<text x=\"330\" y=\"122\" font-family=\"Georgia\" font-size=\"19\" fill=\"#2a7f8f\">rigid plank body \u00b7 chest to fist height</text>\n\n</svg>", "hinge": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 320\">\n<rect width=\"700\" height=\"320\" fill=\"white\"/>\n<line x1=\"40\" y1=\"280\" x2=\"660\" y2=\"280\" stroke=\"#9aa7b5\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n\n<circle cx=\"230\" cy=\"110\" r=\"24\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 250 128 L 370 175\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 370 175 L 375 268\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 370 175 L 520 130\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 262 135 L 200 210\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<text x=\"60\" y=\"70\" font-family=\"Georgia\" font-size=\"26\" fill=\"#1e3a5f\">Single-Leg Hinge</text>\n<text x=\"60\" y=\"102\" font-family=\"Georgia\" font-size=\"19\" fill=\"#2a7f8f\">flat back, rear leg = counterweight</text>\n\n</svg>", "bridge": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 320\">\n<rect width=\"700\" height=\"320\" fill=\"white\"/>\n<line x1=\"40\" y1=\"280\" x2=\"660\" y2=\"280\" stroke=\"#9aa7b5\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n\n<circle cx=\"110\" cy=\"255\" r=\"24\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 138 258 L 300 195 L 380 268\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 300 195 L 430 140\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<text x=\"380\" y=\"80\" font-family=\"Georgia\" font-size=\"26\" fill=\"#1e3a5f\">Single-Leg Glute Bridge</text>\n<text x=\"380\" y=\"112\" font-family=\"Georgia\" font-size=\"19\" fill=\"#2a7f8f\">drive through the heel, squeeze at top</text>\n\n</svg>", "row": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 320\">\n<rect width=\"700\" height=\"320\" fill=\"white\"/>\n<line x1=\"40\" y1=\"280\" x2=\"660\" y2=\"280\" stroke=\"#9aa7b5\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n\n<line x1=\"120\" y1=\"120\" x2=\"560\" y2=\"120\" stroke=\"#9aa7b5\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n<line x1=\"150\" y1=\"120\" x2=\"150\" y2=\"278\" stroke=\"#9aa7b5\" stroke-width=\"8\"/>\n<line x1=\"530\" y1=\"120\" x2=\"530\" y2=\"278\" stroke=\"#9aa7b5\" stroke-width=\"8\"/>\n<circle cx=\"280\" cy=\"195\" r=\"24\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 300 210 L 480 258\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 480 258 L 560 262\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 310 205 L 320 128\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<text x=\"70\" y=\"80\" font-family=\"Georgia\" font-size=\"26\" fill=\"#1e3a5f\">Table Row</text>\n<text x=\"240\" y=\"80\" font-family=\"Georgia\" font-size=\"19\" fill=\"#2a7f8f\">grip the edge, pull chest to table, body rigid</text>\n\n</svg>", "splitsquat": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 320\">\n<rect width=\"700\" height=\"320\" fill=\"white\"/>\n<line x1=\"40\" y1=\"280\" x2=\"660\" y2=\"280\" stroke=\"#9aa7b5\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n\n<circle cx=\"300\" cy=\"90\" r=\"24\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 300 114 L 300 190\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 300 190 L 220 230 L 225 268\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 300 190 L 400 225 L 470 268\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 300 130 L 250 165\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<text x=\"440\" y=\"90\" font-family=\"Georgia\" font-size=\"26\" fill=\"#1e3a5f\">Split Squat</text>\n<text x=\"440\" y=\"122\" font-family=\"Georgia\" font-size=\"19\" fill=\"#2a7f8f\">torso tall \u00b7 back knee kisses ground</text>\n\n</svg>", "broadjump": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 340\">\n<rect width=\"700\" height=\"340\" fill=\"white\"/>\n<line x1=\"40\" y1=\"300\" x2=\"660\" y2=\"300\" stroke=\"#9aa7b5\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n\n<circle cx=\"140\" cy=\"140\" r=\"24\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 150 163 L 190 210\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 190 210 L 150 268\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 190 210 L 240 245\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 155 150 L 240 130\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 300 180 Q 400 90 500 180\" stroke=\"#2a7f8f\" stroke-width=\"5\" stroke-dasharray=\"12 12\" fill=\"none\"/>\n<path d=\"M 500 180 L 490 165 M 500 180 L 512 168\" stroke=\"#2a7f8f\" stroke-width=\"5\" fill=\"none\"/>\n<text x=\"330\" y=\"260\" font-family=\"Georgia\" font-size=\"26\" fill=\"#1e3a5f\">Broad Jump</text>\n<text x=\"330\" y=\"292\" font-family=\"Georgia\" font-size=\"19\" fill=\"#2a7f8f\">swing, explode, stick the landing soft</text>\n\n</svg>", "kickchase": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 340\">\n<rect width=\"700\" height=\"340\" fill=\"white\"/>\n<line x1=\"40\" y1=\"300\" x2=\"660\" y2=\"300\" stroke=\"#9aa7b5\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n\n<circle cx=\"110\" cy=\"130\" r=\"24\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 120 153 L 140 210\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 140 210 L 110 268\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 140 210 L 230 190\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 125 145 L 195 165\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<ellipse cx=\"300\" cy=\"115\" rx=\"26\" ry=\"16\" transform=\"rotate(-25 300 115)\" stroke=\"#3d7a4a\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 350 120 Q 460 60 570 130\" stroke=\"#3d7a4a\" stroke-width=\"5\" stroke-dasharray=\"12 12\" fill=\"none\"/>\n<path d=\"M 250 250 L 560 250\" stroke=\"#2a7f8f\" stroke-width=\"6\" stroke-dasharray=\"4 14\" fill=\"none\"/>\n<path d=\"M 560 250 L 542 238 M 560 250 L 542 262\" stroke=\"#2a7f8f\" stroke-width=\"6\" fill=\"none\"/>\n<text x=\"250\" y=\"300\" font-family=\"Georgia\" font-size=\"22\" fill=\"#2a7f8f\">kick it away \u2014 sprint it down</text>\n<text x=\"330\" y=\"55\" font-family=\"Georgia\" font-size=\"26\" fill=\"#1e3a5f\">Kick &amp; Chase</text>\n\n</svg>", "bearcrawl": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 320\">\n<rect width=\"700\" height=\"320\" fill=\"white\"/>\n<line x1=\"40\" y1=\"280\" x2=\"660\" y2=\"280\" stroke=\"#9aa7b5\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n\n<circle cx=\"140\" cy=\"165\" r=\"24\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 165 178 L 400 170\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 200 180 L 190 268\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 400 175 L 430 268\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 380 172 L 330 240\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 480 200 L 600 200\" stroke=\"#2a7f8f\" stroke-width=\"5\" stroke-dasharray=\"10 12\" fill=\"none\"/>\n<path d=\"M 600 200 L 584 189 M 600 200 L 584 211\" stroke=\"#2a7f8f\" stroke-width=\"5\" fill=\"none\"/>\n<text x=\"230\" y=\"80\" font-family=\"Georgia\" font-size=\"26\" fill=\"#1e3a5f\">Bear Crawl</text>\n<text x=\"230\" y=\"112\" font-family=\"Georgia\" font-size=\"19\" fill=\"#2a7f8f\">knees an inch off the ground, back flat</text>\n\n</svg>", "legswing": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 320\">\n<rect width=\"700\" height=\"320\" fill=\"white\"/>\n<line x1=\"40\" y1=\"280\" x2=\"660\" y2=\"280\" stroke=\"#9aa7b5\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n\n<line x1=\"90\" y1=\"60\" x2=\"90\" y2=\"278\" stroke=\"#9aa7b5\" stroke-width=\"9\" stroke-linecap=\"round\"/>\n<circle cx=\"230\" cy=\"95\" r=\"24\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 230 119 L 230 195\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 230 130 L 105 125\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 230 195 L 235 268\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 230 195 L 340 235\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 320 160 Q 360 195 340 245\" stroke=\"#2a7f8f\" stroke-width=\"4\" stroke-dasharray=\"8 10\" fill=\"none\"/>\n<path d=\"M 230 195 L 330 150\" stroke=\"#2a7f8f\" stroke-width=\"4\" stroke-dasharray=\"6 8\" fill=\"none\"/>\n<text x=\"400\" y=\"90\" font-family=\"Georgia\" font-size=\"26\" fill=\"#1e3a5f\">Leg Swings</text>\n<text x=\"400\" y=\"122\" font-family=\"Georgia\" font-size=\"19\" fill=\"#2a7f8f\">hand on wall \u00b7 swing loose, taller each rep</text>\n\n</svg>", "lungereach": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 320\">\n<rect width=\"700\" height=\"320\" fill=\"white\"/>\n<line x1=\"40\" y1=\"280\" x2=\"660\" y2=\"280\" stroke=\"#9aa7b5\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n\n<circle cx=\"280\" cy=\"85\" r=\"24\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 280 109 L 290 190\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 290 190 L 200 235 L 205 268\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 290 190 L 400 230 L 480 268\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 282 125 L 230 65\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 285 130 L 320 200\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<text x=\"420\" y=\"90\" font-family=\"Georgia\" font-size=\"26\" fill=\"#1e3a5f\">Lunge + Reach</text>\n<text x=\"420\" y=\"122\" font-family=\"Georgia\" font-size=\"19\" fill=\"#2a7f8f\">deep lunge, reach for the sky, open the hips</text>\n\n</svg>", "highknees": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 320\">\n<rect width=\"700\" height=\"320\" fill=\"white\"/>\n<line x1=\"40\" y1=\"280\" x2=\"660\" y2=\"280\" stroke=\"#9aa7b5\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n\n<circle cx=\"300\" cy=\"85\" r=\"24\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 300 109 L 305 195\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 305 195 L 310 268\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 305 195 L 390 200 L 395 245\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 300 125 L 250 175\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 302 125 L 365 105\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<text x=\"440\" y=\"90\" font-family=\"Georgia\" font-size=\"26\" fill=\"#1e3a5f\">A-March / High Knees</text>\n<text x=\"440\" y=\"122\" font-family=\"Georgia\" font-size=\"19\" fill=\"#2a7f8f\">knee to hip height, tall posture, punchy arms</text>\n\n</svg>", "getupsprint": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 320\">\n<rect width=\"700\" height=\"320\" fill=\"white\"/>\n<line x1=\"40\" y1=\"280\" x2=\"660\" y2=\"280\" stroke=\"#9aa7b5\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n\n<circle cx=\"90\" cy=\"262\" r=\"20\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 108 264 L 260 264\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<circle cx=\"380\" cy=\"110\" r=\"22\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 392 130 L 430 195\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 430 195 L 395 260\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 430 195 L 500 235\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 395 140 L 470 120\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 395 145 L 340 185\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 520 170 L 630 170\" stroke=\"#2a7f8f\" stroke-width=\"6\" stroke-dasharray=\"4 14\" fill=\"none\"/>\n<path d=\"M 630 170 L 612 158 M 630 170 L 612 182\" stroke=\"#2a7f8f\" stroke-width=\"6\" fill=\"none\"/>\n<path d=\"M 250 230 Q 300 180 330 150\" stroke=\"#9aa7b5\" stroke-width=\"4\" stroke-dasharray=\"8 10\" fill=\"none\"/>\n<text x=\"150\" y=\"80\" font-family=\"Georgia\" font-size=\"26\" fill=\"#1e3a5f\">Get-Up Sprint</text>\n<text x=\"150\" y=\"112\" font-family=\"Georgia\" font-size=\"19\" fill=\"#2a7f8f\">chest down \u2192 up fast \u2192 10 yd sprint</text>\n\n</svg>", "skyball": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 320\">\n<rect width=\"700\" height=\"320\" fill=\"white\"/>\n<line x1=\"40\" y1=\"280\" x2=\"660\" y2=\"280\" stroke=\"#9aa7b5\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n\n<circle cx=\"300\" cy=\"130\" r=\"24\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 300 154 L 300 220\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 300 220 L 260 268\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 300 220 L 355 255\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 300 165 L 250 95\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 300 165 L 355 95\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<ellipse cx=\"305\" cy=\"55\" rx=\"24\" ry=\"15\" transform=\"rotate(-20 305 55)\" stroke=\"#3d7a4a\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 150 250 Q 230 40 300 45\" stroke=\"#3d7a4a\" stroke-width=\"4\" stroke-dasharray=\"10 12\" fill=\"none\"/>\n<text x=\"430\" y=\"100\" font-family=\"Georgia\" font-size=\"26\" fill=\"#1e3a5f\">Up-and-Under</text>\n<text x=\"430\" y=\"132\" font-family=\"Georgia\" font-size=\"19\" fill=\"#2a7f8f\">eyes on the ball, elbows up,</text>\n<text x=\"430\" y=\"158\" font-family=\"Georgia\" font-size=\"19\" fill=\"#2a7f8f\">catch above the eyes</text>\n\n</svg>", "shuttle": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 340\">\n<rect width=\"700\" height=\"340\" fill=\"white\"/>\n\n\n<path d=\"M 100 250 L 120 210 L 140 250 Z\" fill=\"#1e3a5f\"/>\n<path d=\"M 330 250 L 350 210 L 370 250 Z\" fill=\"#2a7f8f\"/>\n<path d=\"M 560 250 L 580 210 L 600 250 Z\" fill=\"#1e3a5f\"/>\n<path d=\"M 140 170 L 340 170\" stroke=\"#2a7f8f\" stroke-width=\"5\" stroke-dasharray=\"4 12\" fill=\"none\"/>\n<path d=\"M 340 170 L 324 160 M 340 170 L 324 180\" stroke=\"#2a7f8f\" stroke-width=\"5\" fill=\"none\"/>\n<path d=\"M 340 130 L 140 130\" stroke=\"#9aa7b5\" stroke-width=\"5\" stroke-dasharray=\"4 12\" fill=\"none\"/>\n<path d=\"M 140 130 L 156 120 M 140 130 L 156 140\" stroke=\"#9aa7b5\" stroke-width=\"5\" fill=\"none\"/>\n<path d=\"M 140 90 L 570 90\" stroke=\"#1e3a5f\" stroke-width=\"5\" stroke-dasharray=\"4 12\" fill=\"none\"/>\n<path d=\"M 570 90 L 554 80 M 570 90 L 554 100\" stroke=\"#1e3a5f\" stroke-width=\"5\" fill=\"none\"/>\n<text x=\"120\" y=\"300\" font-family=\"Georgia\" font-size=\"22\" fill=\"#2a7f8f\">0 yd</text>\n<text x=\"330\" y=\"300\" font-family=\"Georgia\" font-size=\"22\" fill=\"#2a7f8f\">10 yd</text>\n<text x=\"560\" y=\"300\" font-family=\"Georgia\" font-size=\"22\" fill=\"#2a7f8f\">20 yd</text>\n<text x=\"220\" y=\"55\" font-family=\"Georgia\" font-size=\"26\" fill=\"#1e3a5f\">Shuttle 10\u201310\u201320</text>\n\n</svg>", "hillsprint": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 320\">\n<rect width=\"700\" height=\"320\" fill=\"white\"/>\n\n\n<path d=\"M 60 280 L 620 110\" stroke=\"#9aa7b5\" stroke-width=\"6\" stroke-linecap=\"round\" fill=\"none\"/>\n<circle cx=\"300\" cy=\"145\" r=\"24\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 308 167 L 340 215\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 340 215 L 305 258\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 340 215 L 405 230\" stroke=\"#1e3a5f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 310 178 L 380 155\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 310 180 L 255 215\" stroke=\"#2a7f8f\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\n<path d=\"M 440 130 L 545 100\" stroke=\"#2a7f8f\" stroke-width=\"5\" stroke-dasharray=\"4 12\" fill=\"none\"/>\n<path d=\"M 545 100 L 527 96 M 545 100 L 534 115\" stroke=\"#2a7f8f\" stroke-width=\"5\" fill=\"none\"/>\n<text x=\"80\" y=\"90\" font-family=\"Georgia\" font-size=\"26\" fill=\"#1e3a5f\">Hill Sprint</text>\n<text x=\"80\" y=\"122\" font-family=\"Georgia\" font-size=\"19\" fill=\"#2a7f8f\">lean into it, drive the knees, walk down = rest</text>\n\n</svg>"};
+
+// ————————— exercise library —————————
+// n name · d dose · c short cue · how full explanation · img sketch key · q demo search
+const LIB = {
+  // ——— warm-ups ———
+  wallslides: { n: "Wall slides", d: "2 × 10", c: "Back and arms flat to the wall", how: "Stand with your back, head, and arms against a wall, elbows bent 90°. Slide the arms up overhead and back down, keeping wrists and elbows touching the wall the whole way. This reverses eight hours of desk hunch and wakes up the mid-back muscles that stabilize every push and pull.", q: "wall slides exercise form" },
+  hipcircles: { n: "Standing hip circles", d: "8 / direction", c: "Hands on hips, slow circles", how: "Feet shoulder-width, hands on hips, draw the biggest slow circle you can with your hips — like a very unhurried hula hoop. Warms the hip capsule through its full range before anything athletic.", q: "standing hip circles warm up" },
+  armcircles: { n: "Shoulder rolls + arm circles", d: "10 each", c: "Big and slow", how: "Roll the shoulders backward ten times, then sweep straight arms in full circles, small to large, both directions. Gets blood into the shoulder before pushing.", q: "arm circles warm up" },
+  march: { n: "March → jumping jacks", d: "60 sec", c: "Blood moving", how: "Thirty seconds marching in place with high knees, thirty seconds of jacks. The point is only to raise your temperature — conversational effort.", q: "jumping jacks form" },
+  slowsquats: { n: "Bodyweight squats, slow", d: "10", c: "Grease the knees and hips", how: "Slow, controlled squats to comfortable depth, arms reaching forward as a counterbalance. Not a work set — you're lubricating the joints and rehearsing the pattern.", q: "bodyweight squat form" },
+  lungereach: { n: "Lunge + reach", d: "4–5 / side", c: "Deep lunge, reach for the sky", how: "Step into a long lunge, drop the back knee toward the ground, then reach both arms overhead and slightly back. Opens the hip flexors that sitting shortens and extends the spine gently. One of the best warm-up movements that exists.", img: "lungereach", q: "lunge with overhead reach stretch" },
+  walkjog: { n: "Walk → jog build", d: "3 min", c: "Raise the engine temperature gently", how: "Start at a stroll, finish at an easy jog. Three minutes of gradually rising effort tells your cardiovascular system what's coming without shocking it.", q: "warm up jog" },
+  legswings: { n: "Leg swings, front & side", d: "10 / leg each way", c: "Loosen hips and hamstrings", how: "Hand on a wall or post. Swing one leg forward and back like a pendulum, relaxed, a little taller each rep — then face the wall and swing side to side. Never force range; let momentum find it. This is the single best hamstring insurance before sprinting.", img: "legswing", q: "leg swings dynamic warm up" },
+  amarch: { n: "A-march → high knees", d: "2 × 15 yd", c: "Knee to hip height, tall posture", how: "March forward driving each knee to hip height with a punchy opposite arm, staying tall — then do the same thing with a light bounce. This rehearses sprint mechanics at low speed so your body remembers the shapes when you go fast.", img: "highknees", q: "a march sprint drill" },
+  buttkicks: { n: "Butt kicks", d: "2 × 15 yd", c: "Prime the hamstrings to cycle", how: "Jog forward flicking each heel up toward your glutes, quick and light. Teaches the hamstring to cycle fast — the exact motion that protects it at full sprint.", q: "butt kicks running drill" },
+  grubbers: { n: "Easy grubber + jog after", d: "4–5 reps", c: "Ball in play, body still building", how: "Soft grubber kicks along the ground, easy jog to collect. Gets the ball in your hands and the bend-and-scoop pattern moving before the intensity arrives.", q: "rugby grubber kick technique" },
+  strides: { n: "Strides 60% → 75% → 90%", d: "3 × 40 yd", c: "The bridge to full speed — never skip", how: "Three build-up runs with full walk-back recovery: the first smooth at 60%, the second quicker at 75%, the third at 90% — fast but still relaxed. Your first true sprint of the day should never be your first sprint of the day. This is the non-negotiable hamstring protection at 41.", q: "strides running warm up" },
+
+  // ——— office ———
+  deskpush: { n: "Desk push-ups", d: "3 × 12–15", c: "Hands on desk edge, body rigid", how: "Hands on the desk edge, walk your feet back until your body is a straight incline plank, lower your chest to the desk and press away. The steeper the angle the easier it is — walk feet further back to make it harder. A dress shirt survives this fine.", img: "pushup", q: "incline desk push up form" },
+  wallpush: { n: "Wall push-ups (slow)", d: "3 × 15–20", c: "5-sec lowering, palms on wall", how: "Palms on the wall at shoulder height, body straight, lower yourself toward the wall over a full five seconds, press back in one. The slow eccentric makes an easy movement genuinely productive without a drop of sweat.", q: "wall push up progression" },
+  wallsit: { n: "Wall sit", d: "3 × 45 sec", c: "Thighs parallel, back flat to wall", how: "Slide down a wall until thighs are parallel to the floor, knees over ankles, back pressed flat. Hold and breathe. Pure isometric quad work — nothing moves, nothing wrinkles, everything burns.", q: "wall sit proper form" },
+  chairsquat: { n: "Tempo chair squats", d: "3 × 12", c: "3 sec down, tap the chair, drive up", how: "Stand in front of your chair (lock the wheels or use a stationary one), lower over three full seconds until you barely touch the seat, then drive straight up without resting. The slow lowering is where the muscle is built.", q: "tempo squat to chair" },
+  officesplits: { n: "Split squats (door closed)", d: "2 × 8 / side", c: "Back knee toward carpet, torso tall", how: "One foot forward, one back, drop the back knee straight down until it nearly touches, torso vertical, and drive up through the front heel. The single best office leg exercise — it just requires a closed door and a moment of dignity.", img: "splitsquat", q: "split squat form" },
+  officehinge: { n: "Single-leg hinge", d: "2 × 8 / side", c: "Hand on desk for balance, flat back", how: "Fingertips on the desk for balance, stand on one leg, and hinge forward from the hip letting the free leg float back as a counterweight — flat back the whole way, feel the standing hamstring stretch and grip. Stand back up by squeezing the glute.", img: "hinge", q: "single leg romanian deadlift bodyweight" },
+  doorrow: { n: "Doorframe iso row", d: "3 × 15 sec", c: "Grip the frame, lean back, pull hard", how: "Grip both sides of a sturdy doorframe, lean back with straight arms, then pull as hard as you can — your body won't move, but your lats and mid-back fire at maximum. Isometrics build real strength and are completely invisible to coworkers.", q: "isometric row doorway" },
+  calfraise: { n: "Calf raises", d: "3 × 20", c: "Full pause at the top", how: "Rise onto the balls of your feet, pause a full second at the top, lower with control. Off a stair edge for full range if available. Calves respond to volume — do these on every phone call and they'll grow.", q: "calf raise form" },
+  slcalf: { n: "Single-leg calf raises", d: "3 × 12 / side", c: "One foot, fingertip balance", how: "Same as calf raises but one leg at a time, fingertips on the desk for balance. Doubles the load and evens out left-right differences — which matter when you plant to sidestep.", q: "single leg calf raise" },
+  stairs: { n: "Stair climbs", d: "3–5 flights", c: "Two at a time up, careful down", how: "Take the stairs two at a time driving through the whole foot, walk down normally as recovery. The closest thing an office building has to a hill. Will produce a light glow — schedule accordingly.", q: "stair climbing workout" },
+  deskplank: { n: "Desk plank", d: "3 × 30 sec", c: "Forearms on desk, one straight line", how: "Forearms on the desk, walk your feet back until your body is one rigid line from head to heels, squeeze glutes and abs, breathe. An incline plank that keeps your shirt clean.", q: "incline plank form" },
+  deskclimbers: { n: "Slow desk mountain climbers", d: "3 × 10 / side", c: "Hands on desk, knee to chest, no bounce", how: "Hands on the desk edge in your incline plank, draw one knee slowly to your chest, return, alternate. Done slow it's a core and hip flexor exercise, not cardio — no sweat, real work.", q: "incline mountain climbers slow" },
+  chairpistol: { n: "Sit-to-stand, one leg", d: "2 × 6 / side", c: "One foot forward, stand up on one leg", how: "Sit on the chair edge, extend one leg forward, and stand up using only the other leg — sit back down slowly on the same leg. The office version of a pistol squat and a legitimately hard single-leg strength builder.", q: "single leg sit to stand" },
+  bagcarry: { n: "Work-bag suitcase carry", d: "3 × 30 yd", c: "Heavy bag one hand, walk tall, don't lean", how: "Load your laptop bag or briefcase, carry it in one hand down the hallway walking perfectly upright — the fight to not lean sideways is oblique and grip work. Swap hands each length. Technically not equipment; it's your bag.", q: "suitcase carry exercise" },
+
+  // ——— home: Day A (push & hinge) ———
+  pushups: { n: "Push-ups", d: "4 × 8–15", c: "Chest to fist height, body rigid", how: "Hands under shoulders, body one rigid plank from head to heels, lower until your chest is a fist's height off the floor, press away. If your hips sag or your head pecks, the rep doesn't count. The foundational rugby chest builder.", img: "pushup", q: "perfect push up form" },
+  declinepush: { n: "Decline push-ups", d: "4 × 8–12", c: "Feet on a step or couch", how: "Push-ups with your feet elevated on a stair or the couch. Shifts more of your bodyweight onto the chest and shoulders — the natural next step once flat push-ups pass 15 clean reps.", q: "decline push up form" },
+  archerpush: { n: "Archer push-ups", d: "3 × 5–8 / side", c: "Wide hands, shift onto one arm", how: "Hands set wide, lower yourself toward one hand while the other arm goes nearly straight — most of your weight on one side. The bridge toward one-arm strength and a serious chest builder with zero equipment.", q: "archer push up tutorial" },
+  slhinge: { n: "Single-leg hinge (RDL reach)", d: "3 × 8 / side", c: "Flat back, slow, feel the hamstring", how: "Stand on one leg, hinge at the hip letting the other leg float back as a counterweight until your torso is near parallel, reaching toward the floor — flat back throughout. Stand by squeezing the glute. This is hamstring armor for sprinting.", img: "hinge", q: "single leg romanian deadlift bodyweight" },
+  slbridge: { n: "Single-leg glute bridge", d: "3 × 10 / side", c: "Drive the heel, squeeze 2 sec at top", how: "On your back, one knee bent with foot flat, other leg held straight. Drive through the planted heel until hips are fully extended, squeeze the glute hard for two seconds, lower with control. Glutes are the engine of every sprint and tackle.", img: "bridge", q: "single leg glute bridge form" },
+  hipthrust: { n: "Couch hip thrusts", d: "3 × 12", c: "Shoulders on couch, full hip drive", how: "Shoulders on the couch edge, feet planted, lower your hips toward the floor and drive them up until your body is a flat table, squeezing at the top. Bigger range than a floor bridge — the progression when bridges get easy.", q: "bodyweight hip thrust couch" },
+  pikepush: { n: "Pike push-ups", d: "3 × 6–10", c: "Hips high, head toward the floor", how: "From push-up position walk your feet in until your hips point at the ceiling, arms and torso in a straight vertical-ish line. Bend the elbows and lower the top of your head toward the floor, press back. This is shoulder work — the no-equipment overhead press.", q: "pike push up form" },
+  wallhs: { n: "Wall handstand hold", d: "3 × 20–30 sec", c: "Chest to wall or back to wall, tight body", how: "Kick up against a wall (or walk feet up chest-to-wall for a safer version) and hold, pressing tall through the shoulders, body tight. Builds shoulder strength and stability fast. Skip if it feels sketchy — pike push-ups cover the same ground.", q: "wall handstand hold beginner" },
+  bearcrawl: { n: "Bear crawl", d: "3 × 20 yd", c: "Knees an inch off the ground", how: "On hands and feet, knees hovering an inch off the floor, crawl forward with opposite hand and foot moving together — hips level, back flat like a table. Crawl backward to make it harder. Full-body work that transfers directly to rucking body positions.", img: "bearcrawl", q: "bear crawl exercise form" },
+  frontplank: { n: "Front plank", d: "3 × 45 sec", c: "Squeeze glutes, don't sag", how: "Forearms down, body one straight line, glutes and abs squeezed hard, breathing steady. If 45 seconds is easy you're not squeezing — a proper plank is active effort, not hanging out.", q: "plank proper form" },
+  hollow: { n: "Hollow hold", d: "3 × 20–30 sec", c: "Low back pressed to floor, arms and legs long", how: "On your back, press your lower back into the floor, then float your legs and shoulders off it, arms extended overhead — body shaped like a shallow dish. The gymnast's core staple; harder than it looks, brutal done right.", q: "hollow body hold tutorial" },
+  superman: { n: "Superman hold", d: "3 × 20 sec", c: "Chest and thighs off the floor", how: "Face down, lift your chest, arms, and thighs off the floor simultaneously and hold, squeezing the entire back side of your body. The mirror image of the hollow hold — posterior chain endurance.", q: "superman exercise form" },
+
+  // ——— home: Day B (pull & squat) ———
+  tablerow: { n: "Table rows", d: "4 × 8–12", c: "Pull chest to the edge, body a plank", how: "Lie under a sturdy table, grip the edge, body rigid from head to heels, and pull your chest to the table edge. Elevate your feet on a chair to make it harder. This is your no-equipment answer to every rowing machine.", img: "row", q: "inverted row table form" },
+  toweldoorrow: { n: "Towel door rows", d: "4 × 8–12", c: "Towels over a solid door, lean back, pull", how: "Throw two towels over the top of a sturdy closed door, grip one in each hand, lean back with feet near the door base, and row your chest to your hands. Deeper range than table rows and the grip work is free.", q: "towel row door exercise" },
+  onearmrow: { n: "One-arm towel row", d: "3 × 6–8 / side", c: "One towel, one arm, brace hard", how: "Same setup as towel rows but one arm at a time — the anti-rotation fight to stay square is half the exercise. Significantly harder; the progression when two-arm rows pass 12 clean.", q: "one arm inverted row" },
+  temposquat: { n: "Tempo squats", d: "4 × 12–15", c: "3 sec down, 1-sec pause, drive up", how: "Squat to full comfortable depth over three slow seconds, hold the bottom for one full second dead still, then drive up fast. The tempo turns your own bodyweight into a legitimate load — 15 of these done honestly are hard.", q: "tempo squat bodyweight" },
+  slboxsquat: { n: "Single-leg squat to chair", d: "3 × 6 / side", c: "One leg, sit back slow, stand up", how: "Stand on one leg in front of a chair, sit back and down with control until you touch, then stand on the same leg. Lower the target (couch cushion on the floor) as you get stronger. The road to a full pistol squat.", q: "single leg box squat progression" },
+  splitsquats: { n: "Split squats", d: "3 × 8 / side", c: "Back knee kisses the ground, torso tall", how: "Long stance, one foot forward one back, drop the back knee straight down to a light touch and drive up through the front heel — torso vertical, front knee tracking over the foot. The workhorse of no-equipment leg training.", img: "splitsquat", q: "split squat form" },
+  bulgarian: { n: "Bulgarian split squats", d: "3 × 8 / side", c: "Rear foot on the couch, slow lowering", how: "Split squat with the rear foot elevated on the couch — nearly all your weight on the front leg. Add a 5-second lowering and even at 240 lbs of you this stays a muscle-builder for a long time. The single best no-weights leg exercise, full stop.", q: "bulgarian split squat form" },
+  revlunge: { n: "Reverse lunges", d: "3 × 10 / side", c: "Step back, drop, drive through the front heel", how: "Step backward into a lunge, back knee toward the floor, then drive off the front heel to return. Easier on the knees than forward lunges and closer to the mechanics of decelerating on a field.", q: "reverse lunge form" },
+  latlunge: { n: "Lateral lunges", d: "3 × 8 / side", c: "Sit into the hip — sidestep strength", how: "Big step sideways, sit back into that hip with the trailing leg straight, chest up, then push back to standing. Trains the exact lateral loading of a sidestep — the plane of motion most training ignores and rugby lives in.", q: "lateral lunge form" },
+  stepups: { n: "Stair step-ups", d: "3 × 10 / side", c: "Two stairs high, no push off the bottom leg", how: "Step onto the second stair driving purely through the top leg — the bottom foot comes along for the ride, no cheating push. Lower slowly. Height plus tempo makes bodyweight plenty.", q: "step up exercise form" },
+  toweliso: { n: "Towel iso row + hold", d: "3 × 15 sec", c: "Pull the towel apart at chest, max effort", how: "Grip a towel at both ends at chest height and try to rip it apart while also pulling your hands toward your chest — maximum effort against yourself for 15 seconds. Sounds silly, builds real pulling strength, needs nothing.", q: "isometric towel exercises" },
+  sideplankb: { n: "Side plank", d: "3 × 30 sec / side", c: "One straight line, hips high", how: "Elbow under shoulder, feet stacked, hips lifted until your body is one straight line — hold and breathe. Lateral trunk armor for tackles, and it double-counts toward your daily Big 3.", img: "sideplank", q: "side plank form" },
+  birddogset: { n: "Bird dog reps", d: "3 × 8 / side", c: "Opposite arm and leg, hips dead level", how: "On all fours, extend opposite arm and leg without letting the hips tip — reach long, not high, pause two seconds, sweep back without touching down. Slow and controlled beats fast and floppy.", img: "birddog", q: "bird dog exercise form" },
+
+  // ——— field blocks ———
+  kickchase: { n: "Kick & chase", d: "25–30 min", c: "Kick away, sprint it down at 90%+", how: "Kick the ball away — rotate punts, grubbers, and up-and-unders — then sprint after it at 90% or better, scoop it cleanly off the deck, and walk back as your rest. Alternate kicking feet every rep. This is repeated-sprint conditioning with skill work hidden inside it: the exact energy system rugby runs on.", img: "kickchase", q: "rugby kick chase drill" },
+  broadjumps: { n: "Broad jumps", d: "3 × 3", c: "Full effort, stick each landing soft", how: "Swing the arms back, load the hips, and jump forward for maximum distance — land soft in a quarter squat and hold it for a beat. Full recovery between jumps; this is power work, not conditioning. Stop the set if landings get loud.", img: "broadjump", q: "standing broad jump technique" },
+  downups: { n: "Down-ups", d: "2 × 5", c: "Chest to ground, up, 10 yd sprint", how: "Drop chest-flat to the ground, pop up as fast as you can, and immediately sprint ten yards. Walk back, repeat. This is ruck-to-feet speed — the transition that separates players who are in the game from players who are watching it.", q: "down ups rugby fitness drill" },
+  getups: { n: "Get-up sprints", d: "8 reps", c: "Chest down, up fast, scoop, 15 yd", how: "Lie chest-down with the ball at arm's length. On your own go, spring up, scoop the ball, and sprint 15 yards. Walk back as full rest. Starting from the deck trains pure acceleration from a dead stop — the one thing kick-chase doesn't cover.", img: "getupsprint", q: "get up and sprint drill" },
+  shuttles: { n: "Shuttles 10–10–20", d: "4 reps", c: "10 out, 10 back, 20 through — 90 sec rest", how: "Three cones: sprint 10 yards out, touch, 10 back, touch, then 20 straight through. Rest a full 90 seconds — the goal is quality speed with sharp changes of direction, not gasping. Decelerate by sinking the hips, not slamming the knees.", img: "shuttle", q: "shuttle run technique" },
+  bearball: { n: "Bear crawl + ball", d: "2 × 20 yd", c: "Nudge the ball along the ground", how: "Bear crawl while nudging the ball forward along the grass with one hand — awkward on purpose. Keeps hips level and back flat while your hands do rugby things under fatigue.", img: "bearcrawl", q: "bear crawl drill" },
+  hillsprints: { n: "Hill sprints", d: "8–10 × 15–20 sec", c: "Lean in, drive knees, walk down = rest", how: "Find a moderate hill. Sprint up for 15–20 seconds leaning into the slope and driving the knees, then walk down slowly as complete rest. The incline shortens your stride and removes the violent deceleration — the safest hard sprinting a 240-lb hamstring can do.", img: "hillsprint", q: "hill sprints benefits form" },
+  skyballs: { n: "Self up-and-unders", d: "10–12 reps", c: "Kick high, catch above the eyes, burst 10 yd", how: "Kick the ball as high as you can, get under it, turn slightly side-on, and catch above eye level with elbows up — then burst ten yards. Call \u201cmine\u201d out loud even alone; habits are habits. High-ball skill plus repeated efforts in one drill.", img: "skyball", q: "rugby high ball catching technique" },
+  latbounds: { n: "Lateral bounds", d: "3 × 5 / side", c: "Sidestep power — stick each landing", how: "From one leg, bound sideways as far as you can and stick the landing on the other leg — hold it for a full beat before the next bound. This is the raw power behind a sidestep, and the stuck landings train the ankle and knee to accept it.", q: "lateral bound exercise" },
+  temporuns: { n: "Tempo runs", d: "8 × 100 yd @ 70%", c: "Smooth, tall, walk 30 sec between", how: "Run 100 yards at 70% — fast enough to feel athletic, slow enough to stay smooth and tall — then walk 30 seconds and repeat. Builds the aerobic base that lets you recover between the hard efforts in a game. This should feel almost pleasant.", q: "tempo runs training" },
+  walktoss: { n: "Walk + ball toss", d: "8–10 min", c: "Around the body, figure-8s through the legs", how: "Walk easy while passing the ball around your waist, around your head, and in figure-8s through your legs. Heart rate comes down, hands get their reps in. This is your cooldown — never skip straight to the car.", q: "rugby ball handling drills solo" },
+
+  // ——— finishers ———
+  big3mini: { n: "McGill Big 3 (abbreviated)", d: "2 reps each · 10-sec holds", c: "Curl-up, side plank, bird dog", how: "One quick round: curl-ups, side planks both sides, bird dogs — two reps each with 10-second holds. Door closed. Even the mini-dose keeps the daily habit and the spine endurance alive.", img: "curlup", q: "mcgill big 3 exercises" },
+  big3full: { n: "McGill Big 3", d: "5-3-2 pyramid · 10-sec holds", c: "If not already done this morning", how: "The full daily dose: each exercise 5 reps, then 3, then 2, with 10-second holds. Curl-up first, side plank second (both sides), bird dog last. The non-negotiable back insurance for rugby season and the bassinet era.", img: "birddog", q: "mcgill big 3 exercises" },
+  glutesqueeze: { n: "Glute squeezes", d: "2 × 10 × 5 sec", c: "Seated or standing. Nobody can tell.", how: "Squeeze both glutes as hard as possible for five seconds, relax, repeat. Wakes up the muscles that sitting puts to sleep. Genuinely invisible — do it in a meeting.", q: "glute activation exercises" },
+  doorstretch: { n: "Doorway chest stretch", d: "2 × 20 sec", c: "Forearm on frame, step through gently", how: "Forearm vertical against a doorframe, elbow at shoulder height, step gently through the door until you feel a stretch across the chest. Undoes the keyboard hunch that shortens your pressing range.", q: "doorway pec stretch" },
+  couchstretch: { n: "Couch stretch + hamstring floss", d: "60 sec / side", c: "Slow breathing, no bouncing", how: "Back knee up against the couch base, shin vertical on the cushion, front foot planted — squeeze the glute and stand tall until the front of the rear hip stretches. Then straighten and bend the front leg slowly to floss the hamstring. Breathe; don't bounce.", q: "couch stretch hip flexor" },
+  neckreset: { n: "Neck + upper trap reset", d: "30 sec / side", c: "Ear toward shoulder, gentle hand assist", how: "Tilt one ear toward the shoulder, rest the same-side hand lightly on your head for gentle weight (no pulling), breathe five slow breaths, switch. For the day after a contact session or a long desk day.", q: "upper trap stretch" }
+};
+
+// ————————— pools —————————
 const POOLS = {
   office: {
     label: "Office", sub: "Dress clothes. No shower.", times: [5, 10, 15],
-    warmup: [
-      { n: "Wall slides", d: "2 × 10", c: "Back and arms flat to the wall — undoes desk posture" },
-      { n: "Standing hip circles", d: "8 / direction", c: "Hands on hips, slow circles" },
-      { n: "Shoulder rolls + arm circles", d: "10 each", c: "Big and slow" }
-    ],
-    main: [
-      { n: "Desk push-ups", d: "3 × 12–15", c: "Hands on desk edge, body rigid, chest to desk" },
-      { n: "Wall sit", d: "3 × 45 sec", c: "Thighs parallel, back flat to wall" },
-      { n: "Tempo chair squats", d: "3 × 12", c: "3 sec down to the chair, tap, drive up — lock the wheels" },
-      { n: "Split squats (door closed)", d: "2 × 8 / side", c: "Back knee toward carpet, torso tall" },
-      { n: "Single-leg hinge", d: "2 × 8 / side", c: "Hand on desk for balance, flat back" },
-      { n: "Doorframe iso row", d: "3 × 15 sec", c: "Grip the frame, lean back, pull hard — nothing moves" },
-      { n: "Calf raises", d: "3 × 20", c: "Full pause at top, off a stair edge if you have one" },
-      { n: "Stair climbs", d: "3–5 flights", c: "Two at a time up, careful coming down" },
-      { n: "Desk plank", d: "3 × 30 sec", c: "Forearms on desk, walk feet back, one straight line" }
-    ],
-    finisher: [
-      { n: "McGill Big 3 (abbreviated)", d: "2 reps each · 10-sec holds", c: "Curl-up, side plank, bird dog — door closed" },
-      { n: "Glute squeezes", d: "2 × 10 × 5 sec", c: "Seated or standing. Nobody can tell." },
-      { n: "Doorway chest stretch", d: "2 × 20 sec", c: "Forearm on frame, step through gently" }
-    ]
+    warmup: ["wallslides", "hipcircles", "armcircles"],
+    main: ["deskpush", "wallpush", "wallsit", "chairsquat", "officesplits", "officehinge", "doorrow", "calfraise", "slcalf", "stairs", "deskplank", "deskclimbers", "chairpistol", "bagcarry"],
+    finisher: ["big3mini", "glutesqueeze", "doorstretch", "neckreset"]
   },
   home: {
     label: "Home", sub: "Post drop-off. Floor, wall, table.", times: [20, 30, 40],
-    warmup: [
-      { n: "March → jumping jacks", d: "60 sec", c: "Blood moving" },
-      { n: "Arm circles + wall slides", d: "10 each", c: "Shoulders ready to push and pull" },
-      { n: "Bodyweight squats, slow", d: "10", c: "Grease the knees and hips" },
-      { n: "Lunge + reach", d: "4 / side", c: "Deep lunge, reach for the ceiling" }
+    warmup: ["march", "armcircles", "slowsquats", "lungereach"],
+    catsA: [
+      { cat: "Push", opts: ["pushups", "declinepush", "archerpush"] },
+      { cat: "Hinge", opts: ["slhinge"] },
+      { cat: "Glutes", opts: ["slbridge", "hipthrust"] },
+      { cat: "Shoulders", opts: ["pikepush", "wallhs"] },
+      { cat: "Locomotion", opts: ["bearcrawl"] },
+      { cat: "Core", opts: ["frontplank", "hollow", "superman"] }
     ],
-    dayA: [
-      { n: "Push-ups", d: "4 × 8–15", c: "Chest to fist height, body rigid" },
-      { n: "Single-leg hinge (RDL reach)", d: "3 × 8 / side", c: "Flat back, slow, feel the hamstring" },
-      { n: "Single-leg glute bridge", d: "3 × 10 / side", c: "Drive the heel, squeeze 2 sec at top" },
-      { n: "Pike push-ups", d: "3 × 6–10", c: "Hips high, head toward the floor" },
-      { n: "Bear crawl", d: "3 × 20 yd", c: "Knees an inch off the ground" },
-      { n: "Front plank", d: "3 × 45 sec", c: "Squeeze glutes, don't sag" }
+    catsB: [
+      { cat: "Pull", opts: ["tablerow", "toweldoorrow", "onearmrow"] },
+      { cat: "Squat", opts: ["temposquat", "slboxsquat"] },
+      { cat: "Lunge", opts: ["splitsquats", "bulgarian", "revlunge", "stepups"] },
+      { cat: "Lateral", opts: ["latlunge"] },
+      { cat: "Iso pull", opts: ["toweliso"] },
+      { cat: "Core", opts: ["sideplankb", "birddogset"] }
     ],
-    dayB: [
-      { n: "Table rows", d: "4 × 8–12", c: "Pull chest to the edge, body a plank" },
-      { n: "Tempo squats", d: "4 × 12–15", c: "3 sec down, 1-sec pause, drive up" },
-      { n: "Split squats", d: "3 × 8 / side", c: "Back knee kisses the ground, torso tall" },
-      { n: "Lateral lunges", d: "3 × 8 / side", c: "Sit into the hip — sidestep strength" },
-      { n: "Towel iso row + hold", d: "3 × 15 sec", c: "Pull the towel apart at chest, max effort" },
-      { n: "Side plank", d: "3 × 30 sec / side", c: "Counts toward the Big 3 too" }
-    ],
-    finisher: [
-      { n: "McGill Big 3", d: "5-3-2 pyramid · 10-sec holds", c: "If not already done this morning" },
-      { n: "Couch stretch + hamstring floss", d: "60 sec / side", c: "Slow breathing, no bouncing" }
-    ]
+    finisher: ["big3full", "couchstretch", "doorstretch"]
   },
   field: {
     label: "Field", sub: "Grass, a ball, and a reason.", times: [25, 35, 45],
-    warmup: [
-      { n: "Walk → jog build", d: "3 min", c: "Raise the engine temperature gently" },
-      { n: "Leg swings, front & side", d: "10 / leg each way", c: "Loosen hips and hamstrings" },
-      { n: "Lunge + reach", d: "5 / side", c: "Open hip flexors, wake the trunk" },
-      { n: "A-march → high knees", d: "2 × 15 yd", c: "Sprint posture" },
-      { n: "Butt kicks", d: "2 × 15 yd", c: "Prime the hamstrings" },
-      { n: "Strides 60% → 75% → 90%", d: "3 × 40 yd", c: "The bridge to full speed — never skip" }
-    ],
+    warmup: ["walkjog", "legswings", "lungereach", "amarch", "buttkicks", "grubbers", "strides"],
     sessions: [
-      { key: "C1", name: "Kick & Chase", blocks: [
-        { n: "Kick & chase", d: "25–30 min", c: "Mix punts, grubbers, up-and-unders. Sprint the chase at 90%+, scoop clean, walk back = rest. Alternate feet." },
-        { n: "Broad jumps", d: "3 × 3", c: "Full effort, stick each landing soft" },
-        { n: "Down-ups", d: "2 × 5", c: "Chest to ground, up, 10 yd sprint" }
-      ]},
-      { key: "C2", name: "Get-Up Engine", blocks: [
-        { n: "Get-up sprints", d: "8 reps", c: "Chest down, ball at arm's length. Up fast, scoop, 15 yd sprint. Walk back." },
-        { n: "Shuttles 10–10–20", d: "4 reps", c: "Sprint 10 out, 10 back, 20 through. 90 sec rest." },
-        { n: "Broad jumps", d: "3 × 3", c: "Fresh-ish legs, full effort" },
-        { n: "Bear crawl + ball", d: "2 × 20 yd", c: "Nudge the ball along the ground" }
-      ]},
-      { key: "C3", name: "Sky Ball", blocks: [
-        { n: "Hill sprints (or up-and-unders)", d: "8–10 × 15–20 sec", c: "Hill: lean in, drive knees, walk down. Flat: kick high, catch above the eyes, 10 yd burst." },
-        { n: "Lateral bounds", d: "3 × 5 / side", c: "Sidestep power — stick each landing" },
-        { n: "Down-ups", d: "2 × 5", c: "Same as C1" }
-      ]}
+      { key: "C1", name: "Kick & Chase", blocks: ["kickchase", "broadjumps", "downups"] },
+      { key: "C2", name: "Get-Up Engine", blocks: ["getups", "shuttles", "broadjumps", "bearball"] },
+      { key: "C3", name: "Sky Ball", blocks: ["hillsprints", "skyballs", "latbounds", "downups"] },
+      { key: "C4", name: "Tempo Base", blocks: ["temporuns", "latbounds", "bearball"] }
     ],
-    finisher: [
-      { n: "Walk + ball toss", d: "8–10 min", c: "Toss around the body, figure-8s through the legs" }
-    ]
+    finisher: ["walktoss"]
   }
 };
 
 // ————————— state + persistence —————————
-const KEY = "field-engine-v1";
-let state = { loc: "home", minutes: 30, session: null, done: {}, saved: false, log: [], lastHomeDay: "B" };
+const KEY = "field-engine-v2";
+let state = { loc: "home", minutes: 30, session: null, done: {}, open: {}, saved: false, log: [], lastHomeDay: "B", lastFieldKey: null };
 
 function loadSaved() {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(KEY) || localStorage.getItem("field-engine-v1");
     if (raw) {
       const s = JSON.parse(raw);
       state.log = Array.isArray(s.log) ? s.log : [];
       state.lastHomeDay = s.lastHomeDay === "A" ? "A" : "B";
+      state.lastFieldKey = s.lastFieldKey || null;
     }
   } catch (e) { /* fresh start */ }
 }
 function persist() {
-  try { localStorage.setItem(KEY, JSON.stringify({ log: state.log, lastHomeDay: state.lastHomeDay })); }
+  try { localStorage.setItem(KEY, JSON.stringify({ log: state.log, lastHomeDay: state.lastHomeDay, lastFieldKey: state.lastFieldKey })); }
   catch (e) { console.error("save failed", e); }
 }
 
 // ————————— session builder —————————
+const rand = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 function buildSession() {
@@ -229,31 +279,55 @@ function buildSession() {
     return { title: "Office Micro-Session · " + m + " min", tag: "OFFICE",
       warm: m >= 10 ? shuffle(p.warmup).slice(0, 2) : [],
       main: shuffle(p.main).slice(0, count),
-      fin: m >= 10 ? shuffle(p.finisher).slice(0, 1) : [], meta: null };
+      fin: m >= 10 ? [rand(p.finisher)] : [], meta: null };
   }
   if (state.loc === "home") {
     const day = state.lastHomeDay === "A" ? "B" : "A";
-    const full = day === "A" ? p.dayA : p.dayB;
+    const cats = day === "A" ? p.catsA : p.catsB;
+    const count = m === 20 ? 4 : m === 30 ? 5 : 6;
+    const main = cats.slice(0, count).map(c => rand(c.opts));
     return { title: "Day " + day + " — " + (day === "A" ? "Push & Hinge" : "Pull & Squat") + " · " + m + " min", tag: "HOME",
-      warm: p.warmup, main: m === 20 ? full.slice(0, 4) : m === 30 ? full.slice(0, 5) : full,
-      fin: shuffle(p.finisher).slice(0, 1), meta: day };
+      warm: p.warmup, main, fin: [rand(p.finisher)], meta: day };
   }
-  const pick = p.sessions[Math.floor(Math.random() * p.sessions.length)];
+  const options = p.sessions.filter(s => s.key !== state.lastFieldKey);
+  const pick = rand(options.length ? options : p.sessions);
   return { title: pick.key + " — " + pick.name + " · " + m + " min", tag: "FIELD",
     warm: p.warmup, main: m === 25 ? pick.blocks.slice(0, 2) : pick.blocks, fin: p.finisher, meta: pick.key };
+}
+
+function swapExercise(idx) {
+  const s = state.session;
+  if (!s) return;
+  const current = s.main[idx];
+  let pool = null;
+  if (s.tag === "OFFICE") pool = POOLS.office.main;
+  else if (s.tag === "HOME") {
+    const cats = s.meta === "A" ? POOLS.home.catsA : POOLS.home.catsB;
+    const cat = cats.find(c => c.opts.includes(current));
+    pool = cat ? cat.opts : null;
+  }
+  if (!pool) return;
+  const alts = pool.filter(k => k !== current && !s.main.includes(k));
+  if (!alts.length) return;
+  s.main[idx] = rand(alts);
+  delete state.done["m" + idx];
+  delete state.open["m" + idx];
+  render();
 }
 
 // ————————— actions —————————
 function setLoc(k) { state.loc = k; state.minutes = POOLS[k].times[1]; render(); }
 function setMin(t) { state.minutes = t; render(); }
-function deal() { state.session = buildSession(); state.done = {}; state.saved = false; render(); }
+function deal() { state.session = buildSession(); state.done = {}; state.open = {}; state.saved = false; render(); }
 function toggle(id) { state.done[id] = !state.done[id]; render(); }
+function toggleOpen(id) { state.open[id] = !state.open[id]; render(); }
 function finish() {
   if (!state.session || state.saved) return;
   const d = new Date();
   state.log.unshift({ t: state.session.title, date: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) });
   state.log = state.log.slice(0, 100);
   if (state.session.tag === "HOME") state.lastHomeDay = state.session.meta;
+  if (state.session.tag === "FIELD") state.lastFieldKey = state.session.meta;
   state.saved = true;
   persist(); render();
 }
@@ -264,47 +338,58 @@ function clearLog() {
 // ————————— render —————————
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
+function rowHTML(key, id, canSwap, swapIdx) {
+  const ex = LIB[key];
+  const on = !!state.done[id], open = !!state.open[id];
+  let h = '<div class="row' + (on ? " checked" : "") + '">' +
+    '<button class="box" onclick="toggle(\'' + id + '\')" aria-label="mark done">' + (on ? "✓" : "") + '</button>' +
+    '<button class="rbody" onclick="toggleOpen(\'' + id + '\')">' +
+    '<span class="rtop"><span class="rn">' + esc(ex.n) + '</span><span class="rd">' + esc(ex.d) + '</span></span>' +
+    '<span class="rcue">' + esc(ex.c) + ' <span class="rhint">' + (open ? "▴ less" : "▾ how-to") + '</span></span></button>' +
+    (canSwap ? '<button class="swap" onclick="swapExercise(' + swapIdx + ')" title="Swap for a different exercise">↻</button>' : '') +
+    '</div>';
+  if (open) {
+    h += '<div class="details">' +
+      (ex.img && SVGS[ex.img] ? '<div class="sketch">' + SVGS[ex.img] + '</div>' : '') +
+      '<div class="how">' + esc(ex.how) + '</div>' +
+      '<a class="demo" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' + encodeURIComponent(ex.q || ex.n) + '">Watch a demo on YouTube →</a></div>';
+  }
+  return h;
+}
+
 function render() {
-  // location cards
   document.getElementById("locGrid").innerHTML = Object.entries(POOLS).map(([k, p], i) =>
     '<button class="loc-card' + (state.loc === k ? " active" : "") + '" onclick="setLoc(\'' + k + '\')">' +
     '<div class="name">' + p.label + '</div><div class="sub">' + p.sub + '</div><div class="key">key ' + (i + 1) + '</div></button>'
   ).join("");
 
-  // time chips
   document.getElementById("chips").innerHTML = POOLS[state.loc].times.map(t =>
     '<button class="chip' + (state.minutes === t ? " active" : "") + '" onclick="setMin(' + t + ')">' + t + ' min</button>'
   ).join("");
 
-  // session card
   const s = state.session;
   const stage = document.getElementById("stage");
   if (!s) {
-    stage.innerHTML = '<div class="empty"><div class="big">The book is open.</div><div class="small">Pick a place and press <b>G</b> to deal a session.</div></div>';
+    stage.innerHTML = '<div class="empty"><div class="big">The book is open.</div><div class="small">Pick a place and press <b>G</b> to deal a session.<br>Tap any exercise for a diagram and full how-to.</div></div>';
   } else {
-    const rows = (items, prefix, label) => !items.length ? "" :
-      '<div class="sec-label">' + label + '</div>' + items.map((ex, i) => {
-        const id = prefix + i, on = !!state.done[id];
-        return '<button class="row' + (on ? " checked" : "") + '" onclick="toggle(\'' + id + '\')">' +
-          '<span class="box">' + (on ? "✓" : "") + '</span><span class="body">' +
-          '<span class="top"><span class="n">' + esc(ex.n) + '</span><span class="d">' + esc(ex.d) + '</span></span>' +
-          '<span class="cue">' + esc(ex.c) + '</span></span></button>';
-      }).join("");
+    const section = (keys, prefix, label, swappable) => !keys.length ? "" :
+      '<div class="sec-label">' + label + '</div>' + keys.map((k, i) => rowHTML(k, prefix + i, swappable, i)).join("");
     const total = s.warm.length + s.main.length + s.fin.length;
-    const checked = Object.values(state.done).filter(Boolean).length;
+    const checked = Object.keys(state.done).filter(k => state.done[k]).length;
     const all = total > 0 && checked === total;
     stage.innerHTML =
       '<div class="card"><div class="card-head"><div><div class="t">' + esc(s.title) + '</div>' +
       '<div class="c">' + checked + ' of ' + total + ' complete</div></div>' +
       '<div class="bar"><div class="bar-fill' + (all ? " done" : "") + '" style="width:' + (total ? (checked / total) * 100 : 0) + '%"></div></div></div>' +
-      rows(s.warm, "w", "Warm-up") + rows(s.main, "m", "The work") + rows(s.fin, "f", "Finisher") +
+      section(s.warm, "w", "Warm-up", false) +
+      section(s.main, "m", "The work", s.tag !== "FIELD") +
+      section(s.fin, "f", "Finisher", false) +
       '<div class="card-foot"><button class="logbtn' + (all ? " all" : "") + '"' + (state.saved ? " disabled" : "") + ' onclick="finish()">' +
-      (state.saved ? "Logged ✓" : 'Log it done <span class="k" style="opacity:.6;font-size:.72rem;font-family:\'Courier New\',monospace">F</span>') + '</button>' +
+      (state.saved ? "Logged ✓" : 'Log it done <span class="k">F</span>') + '</button>' +
       '<button class="redeal" onclick="deal()">Re-deal</button>' +
-      (s.tag === "FIELD" ? '<span class="foot-note">Strides before sprints. Always.</span>' : "") + '</div></div>';
+      (s.tag === "FIELD" ? '<span class="foot-note">Strides before sprints. Always.</span>' : '<span class="foot-note">↻ swaps any exercise for a variant.</span>') + '</div></div>';
   }
 
-  // ledger
   const lw = document.getElementById("ledgerWrap");
   lw.innerHTML = !state.log.length ? "" :
     '<div class="ledger-label">Session ledger — ' + state.log.length + ' logged</div><div class="ledger">' +
@@ -312,7 +397,6 @@ function render() {
     '<div class="ledger-actions"><button onclick="clearLog()">Clear ledger</button></div></div>';
 }
 
-// keyboard
 document.addEventListener("keydown", e => {
   if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
   if (e.key === "1") setLoc("office");
